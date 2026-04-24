@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anagrafica Paziente</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,400;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #F5EFE6; --warm-white: #FBF8F3; --accent: #5A7A9E;
+    --accent-light: #8AAAC4; --charcoal: #2D2D2D; --mid-grey: #6B6B6B; --light-grey: #E8E4DF;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'DM Sans',sans-serif; background:var(--cream); color:var(--charcoal); }
+  @media print {
+    .no-print { display:none!important; }
+    body { background:white; }
+    .page { box-shadow:none; margin:0; border-radius:0; }
+  }
+  .topbar { background:var(--charcoal); padding:14px 40px; display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; z-index:10; }
+  .topbar-title { font-family:'Fraunces',serif; font-style:italic; color:#F5EFE6; font-size:1.1rem; }
+  .topbar-meta { font-size:0.78rem; color:rgba(255,255,255,0.5); }
+  .btn-print { background:var(--accent); color:white; border:none; padding:7px 16px; border-radius:20px; font-family:'DM Sans',sans-serif; font-size:0.78rem; cursor:pointer; }
+  .page { max-width:820px; margin:40px auto; background:var(--warm-white); border-radius:20px; padding:52px 56px; box-shadow:0 8px 40px rgba(0,0,0,0.08); }
+  .doc-header { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:40px; padding-bottom:28px; border-bottom:2px solid var(--charcoal); }
+  .doc-title-block .tag { font-size:0.7rem; text-transform:uppercase; letter-spacing:0.15em; color:var(--accent); font-weight:500; margin-bottom:6px; }
+  .doc-title { font-family:'Fraunces',serif; font-size:2rem; font-weight:300; line-height:1.15; }
+  .doc-title em { font-style:italic; color:var(--accent); }
+  .doc-meta { text-align:right; font-size:0.78rem; color:var(--mid-grey); line-height:1.8; }
+  .section-label { font-size:0.68rem; text-transform:uppercase; letter-spacing:0.15em; color:var(--accent); font-weight:500; margin:32px 0 16px; display:flex; align-items:center; gap:10px; }
+  .section-label::after { content:''; flex:1; height:1px; background:var(--light-grey); }
+  .field-grid { display:grid; gap:16px; }
+  .field-grid.cols2 { grid-template-columns:1fr 1fr; }
+  .field-grid.cols3 { grid-template-columns:1fr 1fr 1fr; }
+  .field { display:flex; flex-direction:column; gap:5px; }
+  .field label { font-size:0.72rem; text-transform:uppercase; letter-spacing:0.1em; color:var(--mid-grey); font-weight:500; }
+  .field input, .field select, .field textarea {
+    font-family:'DM Sans',sans-serif; font-size:0.9rem; color:var(--charcoal);
+    background:transparent; border:none; border-bottom:1.5px solid var(--light-grey);
+    padding:6px 2px; outline:none; transition:border-color 0.2s; width:100%;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus { border-bottom-color:var(--accent); }
+  .field textarea { resize:vertical; min-height:72px; line-height:1.6; }
+  .field select { cursor:pointer; }
+  .checkbox-group { display:flex; flex-wrap:wrap; gap:10px; margin-top:4px; }
+  .checkbox-item { display:flex; align-items:center; gap:6px; font-size:0.84rem; cursor:pointer; }
+  .checkbox-item input[type=checkbox] { accent-color:var(--accent); width:15px; height:15px; }
+  .risk-row { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+  .risk-card { background:var(--cream); border-radius:10px; padding:14px; border:1.5px solid var(--light-grey); }
+  .risk-card label { font-size:0.72rem; text-transform:uppercase; letter-spacing:0.08em; color:var(--mid-grey); font-weight:500; display:block; margin-bottom:8px; }
+  .risk-options { display:flex; flex-direction:column; gap:5px; }
+  .risk-options label { font-size:0.82rem; text-transform:none; letter-spacing:0; color:var(--charcoal); font-weight:400; display:flex; align-items:center; gap:6px; cursor:pointer; }
+  .risk-options input[type=radio] { accent-color:var(--accent); }
+  .note-box { background:var(--cream); border-radius:12px; padding:20px; margin-top:8px; }
+  .note-box textarea { background:transparent; border:none; border-bottom:1px solid var(--light-grey); width:100%; font-family:'DM Sans',sans-serif; font-size:0.86rem; color:var(--mid-grey); outline:none; padding:4px 0; line-height:1.6; }
+  .signature-row { display:grid; grid-template-columns:1fr 1fr; gap:32px; margin-top:40px; padding-top:24px; border-top:1px solid var(--light-grey); }
+  .sig-block { display:flex; flex-direction:column; gap:6px; }
+  .sig-block label { font-size:0.72rem; text-transform:uppercase; letter-spacing:0.1em; color:var(--mid-grey); font-weight:500; }
+  .sig-line { height:1px; background:var(--charcoal); margin-top:32px; }
+  @media (max-width:680px) {
+    .page { padding:32px 24px; margin:20px; }
+    .field-grid.cols2, .field-grid.cols3, .risk-row { grid-template-columns:1fr; }
+    .doc-header { flex-direction:column; gap:12px; }
+  }
+</style>
+</head>
+<body>
+<div class="topbar no-print">
+  <div>
+    <div class="topbar-title">Scheda 01 — Anagrafica Paziente</div>
+    <div class="topbar-meta">Documento riservato • Uso clinico interno</div>
+  </div>
+  <button class="btn-print" onclick="window.print()">⎙ Stampa / Salva PDF</button>
+</div>
+
+<div class="page">
+  <div class="doc-header">
+    <div class="doc-title-block">
+      <div class="tag">CBT • Scheda 01</div>
+      <div class="doc-title">Anagrafica <em>paziente</em></div>
+    </div>
+    <div class="doc-meta">
+      Data apertura: <input style="border:none;border-bottom:1px solid #ccc;font-family:'DM Sans',sans-serif;font-size:0.78rem;width:90px;outline:none;" placeholder="__/__/____"><br>
+      Terapeuta: <input style="border:none;border-bottom:1px solid #ccc;font-family:'DM Sans',sans-serif;font-size:0.78rem;width:120px;outline:none;" placeholder="Dr./Dr.ssa"><br>
+      Codice paziente: <input style="border:none;border-bottom:1px solid #ccc;font-family:'DM Sans',sans-serif;font-size:0.78rem;width:80px;outline:none;" placeholder="___">
+    </div>
+  </div>
+
+  <!-- DATI ANAGRAFICI -->
+  <div class="section-label">Dati anagrafici</div>
+  <div class="field-grid cols3">
+    <div class="field"><label>Nome e Cognome</label><input type="text" placeholder="(o codice anonimizzato)"></div>
+    <div class="field"><label>Data di nascita</label><input type="text" placeholder="__/__/____"></div>
+    <div class="field"><label>Età</label><input type="text" placeholder="anni"></div>
+    <div class="field"><label>Genere</label>
+      <select><option value="">—</option><option>Femmina</option><option>Maschio</option><option>Non binario</option><option>Preferisce non specificare</option></select>
+    </div>
+    <div class="field"><label>Città di residenza</label><input type="text" placeholder=""></div>
+    <div class="field"><label>Titolo di studio</label>
+      <select><option value="">—</option><option>Licenza media</option><option>Diploma</option><option>Laurea triennale</option><option>Laurea magistrale/ciclo unico</option><option>Post-laurea / Dottorato</option></select>
+    </div>
+    <div class="field"><label>Occupazione</label><input type="text" placeholder="es. studentessa, impiegata..."></div>
+    <div class="field"><label>Stato civile</label>
+      <select><option value="">—</option><option>Single</option><option>In relazione</option><option>Convivente</option><option>Coniugato/a</option><option>Separato/a</option><option>Divorziato/a</option><option>Vedovo/a</option></select>
+    </div>
+    <div class="field"><label>Vive con</label><input type="text" placeholder="es. sola, con i genitori, con partner..."></div>
+  </div>
+
+  <!-- MOTIVO DELLA CONSULENZA -->
+  <div class="section-label">Motivo della consulenza</div>
+  <div class="field-grid">
+    <div class="field"><label>Problema presentato (in parole del paziente)</label><textarea placeholder="Come descrive il paziente il motivo per cui è venuto in terapia..."></textarea></div>
+    <div class="field"><label>Problemi associati / secondari</label><textarea placeholder="Altre difficoltà emerse durante la valutazione..."></textarea></div>
+  </div>
+  <div class="field-grid cols2" style="margin-top:16px;">
+    <div class="field"><label>Da quanto tempo</label><input type="text" placeholder="es. 2 anni, dall'adolescenza..."></div>
+    <div class="field"><label>Evento scatenante / precipitante</label><input type="text" placeholder="es. separazione, perdita lavoro, trauma..."></div>
+    <div class="field"><label>Invio</label>
+      <select><option value="">—</option><option>Accesso spontaneo</option><option>Medico di base</option><option>Psichiatra</option><option>Passaparola</option><option>Altro professionista</option><option>Familiare/amico</option></select>
+    </div>
+    <div class="field"><label>Esperienze terapeutiche precedenti</label><input type="text" placeholder="es. nessuna, CBT 2019, psicanalisi..."></div>
+  </div>
+
+  <!-- DIAGNOSI -->
+  <div class="section-label">Quadro diagnostico</div>
+  <div class="field-grid cols2">
+    <div class="field"><label>Diagnosi principale (ICD-11 / DSM-5)</label><input type="text" placeholder="es. F32.1 Episodio depressivo moderato"></div>
+    <div class="field"><label>Diagnosi secondarie / comorbilità</label><input type="text" placeholder="es. F40.1 Fobia sociale, F50.2 Bulimia nervosa..."></div>
+    <div class="field"><label>Trattamento farmacologico in corso</label><input type="text" placeholder="es. Sertralina 50mg, nessuno..."></div>
+    <div class="field"><label>Psichiatra di riferimento</label><input type="text" placeholder="nome o ente"></div>
+  </div>
+
+  <!-- ANAMNESI -->
+  <div class="section-label">Anamnesi psicologica</div>
+  <div class="field-grid">
+    <div class="field"><label>Storia familiare (genitori, fratelli, relazioni significative)</label><textarea style="min-height:90px;" placeholder="Composizione del nucleo familiare, qualità delle relazioni, traumi familiari, stili genitoriali..."></textarea></div>
+    <div class="field"><label>Sviluppo e storia di vita (tappe significative)</label><textarea style="min-height:90px;" placeholder="Infanzia, adolescenza, eventi traumatici, lutti, relazioni, lavoro..."></textarea></div>
+    <div class="field"><label>Relazioni affettive e sociali attuali</label><textarea placeholder="Partner, amici, colleghi, qualità del supporto sociale..."></textarea></div>
+  </div>
+
+  <!-- FATTORI CLINICI -->
+  <div class="section-label">Fattori clinici rilevanti</div>
+  <div class="field-grid cols2" style="margin-bottom:16px;">
+    <div class="field">
+      <label>Comportamenti problematici presenti</label>
+      <div class="checkbox-group">
+        <label class="checkbox-item"><input type="checkbox"> Autolesionismo</label>
+        <label class="checkbox-item"><input type="checkbox"> Comportamenti alimentari disfunzionali</label>
+        <label class="checkbox-item"><input type="checkbox"> Uso di sostanze</label>
+        <label class="checkbox-item"><input type="checkbox"> Comportamenti impulsivi</label>
+        <label class="checkbox-item"><input type="checkbox"> Isolamento sociale</label>
+        <label class="checkbox-item"><input type="checkbox"> Ipersonnia / Insonnia</label>
+        <label class="checkbox-item"><input type="checkbox"> Altro: <input type="text" style="border-bottom:1px solid #ccc;font-size:0.82rem;width:80px;background:transparent;border-top:none;border-left:none;border-right:none;outline:none;padding:2px;"></label>
+      </div>
+    </div>
+    <div class="field">
+      <label>Risorse e punti di forza</label>
+      <div class="checkbox-group">
+        <label class="checkbox-item"><input type="checkbox"> Motivazione al cambiamento</label>
+        <label class="checkbox-item"><input type="checkbox"> Supporto familiare</label>
+        <label class="checkbox-item"><input type="checkbox"> Supporto amicale</label>
+        <label class="checkbox-item"><input type="checkbox"> Lavoro / occupazione</label>
+        <label class="checkbox-item"><input type="checkbox"> Hobbies / interessi</label>
+        <label class="checkbox-item"><input type="checkbox"> Capacità introspettiva</label>
+        <label class="checkbox-item"><input type="checkbox"> Altro: <input type="text" style="border-bottom:1px solid #ccc;font-size:0.82rem;width:80px;background:transparent;border-top:none;border-left:none;border-right:none;outline:none;padding:2px;"></label>
+      </div>
+    </div>
+  </div>
+
+  <!-- VALUTAZIONE RISCHIO -->
+  <div class="section-label">Valutazione del rischio</div>
+  <div class="risk-row">
+    <div class="risk-card">
+      <label>Rischio suicidario</label>
+      <div class="risk-options">
+        <label><input type="radio" name="rischio_suicidario" value="assente"> Assente</label>
+        <label><input type="radio" name="rischio_suicidario" value="basso"> Basso</label>
+        <label><input type="radio" name="rischio_suicidario" value="moderato"> Moderato</label>
+        <label><input type="radio" name="rischio_suicidario" value="alto"> Alto</label>
+      </div>
+    </div>
+    <div class="risk-card">
+      <label>Autolesionismo</label>
+      <div class="risk-options">
+        <label><input type="radio" name="autolesionismo" value="assente"> Assente</label>
+        <label><input type="radio" name="autolesionismo" value="pregresso"> Pregresso</label>
+        <label><input type="radio" name="autolesionismo" value="attuale"> Attuale</label>
+        <label><input type="radio" name="autolesionismo" value="frequente"> Frequente</label>
+      </div>
+    </div>
+    <div class="risk-card">
+      <label>Danno ad altri</label>
+      <div class="risk-options">
+        <label><input type="radio" name="danno_altri" value="assente"> Assente</label>
+        <label><input type="radio" name="danno_altri" value="ideazione"> Ideazione</label>
+        <label><input type="radio" name="danno_altri" value="comportamento"> Comportamento</label>
+        <label><input type="radio" name="danno_altri" value="monitorare"> Da monitorare</label>
+      </div>
+    </div>
+    <div class="risk-card">
+      <label>Necessità invio</label>
+      <div class="risk-options">
+        <label><input type="radio" name="invio" value="no"> Non necessario</label>
+        <label><input type="radio" name="invio" value="psichiatra"> Psichiatra</label>
+        <label><input type="radio" name="invio" value="emergenza"> Emergenza</label>
+        <label><input type="radio" name="invio" value="coordinamento"> Coordinamento</label>
+      </div>
+    </div>
+  </div>
+  <div class="note-box" style="margin-top:12px;">
+    <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--mid-grey);font-weight:500;margin-bottom:8px;">Note sul rischio / piano di sicurezza</div>
+    <textarea rows="3" placeholder="Dettagli, misure adottate, contatti di emergenza concordati con il paziente..."></textarea>
+  </div>
+
+  <!-- NOTE CLINICHE -->
+  <div class="section-label">Note cliniche e impressioni iniziali</div>
+  <div class="field-grid">
+    <div class="field"><label>Presentazione e prime impressioni</label><textarea style="min-height:80px;" placeholder="Presentazione generale, contatto, stile relazionale osservato durante la valutazione..."></textarea></div>
+    <div class="field"><label>Ipotesi sul funzionamento (da approfondire con LIBET)</label><textarea style="min-height:80px;" placeholder="Prime ipotesi su temi dolorosi, strategie disfunzionali, schema relazionale..."></textarea></div>
+  </div>
+
+  <div class="signature-row no-print">
+    <div class="sig-block"><label>Firma terapeuta</label><div class="sig-line"></div></div>
+    <div class="sig-block"><label>Data ultimo aggiornamento</label><div class="sig-line"></div></div>
+  </div>
+
+  <div style="margin-top:32px;font-size:0.72rem;color:var(--mid-grey);font-style:italic;text-align:center;">
+    Documento riservato — trattamento dati ai sensi del GDPR Reg. UE 2016/679 — uso clinico interno
+  </div>
+</div>
+</body>
+</html>
